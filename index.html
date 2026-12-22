@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1">
+<title>シチュエーションルーレット</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px 12px;
+  background: #161323;
+  color: #f8f4ff;
+  font-family: sans-serif;
+  text-align: center;
+}
+
+main {
+  max-width: 640px;
+  margin: auto;
+}
+
+h1 {
+  font-size: clamp(21px, 5vw, 32px);
+  color: #e7c4ff;
+  margin: 12px 0;
+}
+
+.subtitle {
+  color: #c6bcd7;
+  font-size: 14px;
+}
+
+.machine {
+  margin: 24px 0 16px;
+  padding: 14px 8px;
+  border: 2px solid #a785d5;
+  border-radius: 20px;
+  background: #292139;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.label {
+  font-size: 12px;
+  color: #d7c4f3;
+  margin-bottom: 8px;
+}
+
+.reel {
+  height: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #261b39;
+  border: 3px solid #bca1e6;
+  border-radius: 12px;
+  font-size: clamp(15px, 4.5vw, 24px);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  padding: 5px;
+}
+
+.reel.spinning {
+  background: #eee2ff;
+}
+
+.reel.stopped {
+  border-color: #ffd779;
+  background: #fff3d3;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#start {
+  width: 100%;
+  padding: 16px;
+  color: #24162f;
+  background: #e5b6ff;
+  font-size: 22px;
+  box-shadow: 0 4px 0 #9862bc;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#result {
+  margin: 20px 0;
+  min-height: 76px;
+  padding: 15px;
+  border-radius: 14px;
+  background: #342943;
+  color: #ffe4a2;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+details {
+  margin: 14px 0;
+  padding: 14px;
+  background: #292139;
+  border-radius: 14px;
+  text-align: left;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.edit-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #a785d5;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.add {
+  background: #c6a2ee;
+  color: #24162f;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #453655;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.remove {
+  background: #62446b;
+  color: white;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+#reset {
+  margin: 10px 0;
+  background: #453655;
+  color: white;
+}
+
+.note {
+  font-size: 12px;
+  color: #c6bcd7;
+}
+</style>
+</head>
+
+<body>
+<main>
+  <h1>🎰 シチュエーションルーレット</h1>
+  <p class="subtitle">即興ボイスチャレンジ</p>
+
+  <div class="machine">
+    <div class="reels">
+      <div>
+        <div class="label">シチュエーション</div>
+        <div class="reel" id="reel0">？</div>
+      </div>
+      <div>
+        <div class="label">役割</div>
+        <div class="reel" id="reel1">？</div>
+      </div>
+      <div>
+        <div class="label">担当者</div>
+        <div class="reel" id="reel2">？</div>
+      </div>
+    </div>
+  </div>
+
+  <button id="start">▶ スタート</button>
+
+  <div id="result" aria-live="polite">
+    スタートを押してね！
+  </div>
+
+  <details>
+    <summary>📝 シチュエーション設定</summary>
+    <div class="edit-row">
+      <input id="input0" placeholder="お題を入力"
+        maxlength="30">
+      <button class="add" data-add="0">追加</button>
+    </div>
+    <div class="items" id="items0"></div>
+  </details>
+
+  <details>
+    <summary>🔄 役割設定</summary>
+    <div class="edit-row">
+      <input id="input1" placeholder="役割を入力"
+        maxlength="20">
+      <button class="add" data-add="1">追加</button>
+    </div>
+    <div class="items" id="items1"></div>
+  </details>
+
+  <details>
+    <summary>👥 参加者設定</summary>
+    <div class="edit-row">
+      <input id="input2" placeholder="参加者の名前"
+        maxlength="20">
+      <button class="add" data-add="2">追加</button>
+    </div>
+    <div class="items" id="items2"></div>
+  </details>
+
+  <button id="reset">初期設定に戻す</button>
+
+  <p class="note">
+    設定はこのブラウザに保存されます。
+  </p>
+</main>
+
+<script>
+const defaults = [
+  [
+    "告白",
+    "プロポーズ",
+    "看病",
+    "添い寝",
+    "壁ドン",
+    "仲直り",
+    "お見送り",
+    "お出迎え",
+    "おねだり",
+    "嫉妬",
+    "励まし",
+    "褒める",
+    "デートの誘い",
+    "誕生日のお祝い",
+    "寝起き",
+    "別れ話",
+    "秘密の告白",
+    "待ち合わせ"
+  ],
+  ["する", "される"],
+  ["ゆぅ", "参加者A", "参加者B"]
+];
+
+const storageKey = "situation-roulette-v1";
+const fresh = () => defaults.map(a => [...a]);
+
+let lists = fresh();
+let spinning = false;
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem(storageKey)
+  );
+  if (
+    Array.isArray(saved) &&
+    saved.length === 3 &&
+    saved.every(a =>
+      Array.isArray(a) &&
+      a.length > 0 &&
+      a.every(v => typeof v === "string")
+    )
+  ) {
+    lists = saved;
+  }
+} catch (e) {}
+
+const reels = [0, 1, 2].map(
+  i => document.getElementById("reel" + i)
+);
+
+const start = document.getElementById("start");
+const result = document.getElementById("result");
+const reset = document.getElementById("reset");
+
+function save() {
+  try {
+    localStorage.setItem(
+      storageKey, JSON.stringify(lists)
+    );
+  } catch (e) {}
+}
+
+function pick(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function render() {
+  lists.forEach((list, i) => {
+    const area = document.getElementById("items" + i);
+    area.replaceChildren();
+
+    list.forEach((name, index) => {
+      const item = document.createElement("span");
+      item.className = "item";
+
+      const label = document.createElement("span");
+      label.textContent = name;
+
+      const del = document.createElement("button");
+      del.className = "remove";
+      del.textContent = "×";
+      del.setAttribute("aria-label", name + "を削除");
+      del.disabled = spinning || list.length <= 1;
+
+      del.onclick = () => {
+        if (spinning || list.length <= 1) return;
+        list.splice(index, 1);
+        save();
+        render();
+      };
+
+      item.append(label, del);
+      area.append(item);
+    });
+  });
+}
+
+function addItem(i) {
+  if (spinning) return;
+
+  const input = document.getElementById("input" + i);
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  if (lists[i].includes(value)) {
+    alert("同じ項目がすでにあるよ。");
+    return;
+  }
+
+  lists[i].push(value);
+  input.value = "";
+  save();
+  render();
+}
+
+document.querySelectorAll("[data-add]").forEach(btn => {
+  btn.onclick = () => addItem(Number(btn.dataset.add));
+});
+
+[0, 1, 2].forEach(i => {
+  document.getElementById("input" + i)
+    .addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        addItem(i);
+      }
+    });
+});
+
+function lockSettings(locked) {
+  document.querySelectorAll(
+    "input, [data-add], .remove, #reset"
+  ).forEach(el => {
+    el.disabled = locked;
+  });
+  if (!locked) render();
+}
+
+function makeResult(values) {
+  const [situation, role, person] = values;
+
+  if (role === "する") {
+    return person + "が「" + situation + "」をする！";
+  }
+
+  if (role === "される") {
+    return person + "が「" + situation + "」をされる！";
+  }
+
+  return values.join(" × ");
+}
+
+start.onclick = () => {
+  if (spinning) return;
+
+  spinning = true;
+  start.disabled = true;
+  start.textContent = "抽選中…";
+  lockSettings(true);
+  result.textContent = "🎲 お題を抽選中！";
+
+  const values = lists.map(list => pick(list));
+  const stopTimes = [1800, 2800, 3800];
+
+  reels.forEach((reel, i) => {
+    reel.classList.remove("stopped");
+    reel.classList.add("spinning");
+    reel.textContent = pick(lists[i]);
+
+    const timer = setInterval(() => {
+      reel.textContent = pick(lists[i]);
+    }, 90);
+
+    setTimeout(() => {
+      clearInterval(timer);
+      reel.textContent = values[i];
+      reel.classList.remove("spinning");
+      reel.classList.add("stopped");
+
+      if (i === 2) {
+        result.textContent = "✨ " + makeResult(values);
+        spinning = false;
+        start.disabled = false;
+        start.textContent = "▶ もう一度回す";
+        lockSettings(false);
+      }
+    }, stopTimes[i]);
+  });
+};
+
+reset.onclick = () => {
+  if (spinning) return;
+  if (!confirm("すべての設定を初期状態に戻す？")) return;
+
+  lists = fresh();
+  save();
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
