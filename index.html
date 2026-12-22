@@ -137,16 +137,223 @@ summary {
 
 input {
   min-width: 0;
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px 12px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 0% 0%,
+      #e1f3ff 0%, transparent 45%),
+    radial-gradient(ellipse at 100% 35%,
+      #eee5ff 0%, transparent 45%),
+    radial-gradient(ellipse at 10% 100%,
+      #e9f2ff 0%, transparent 40%),
+    #fff;
+  color: #403b59;
+  font-family: sans-serif;
+  text-align: center;
+}
+
+main {
+  max-width: 640px;
+  margin: auto;
+}
+
+h1 {
+  font-size: clamp(21px, 5vw, 32px);
+  color: #65568d;
+  margin: 12px 0;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.subtitle {
+  color: #77718d;
+  font-size: 14px;
+}
+
+.machine {
+  position: relative;
+  margin: 24px 0 16px;
+  padding: 14px 8px;
+  border: 2px solid #b9b9d4;
+  border-radius: 20px;
+  background:
+    linear-gradient(145deg,
+      #fff 0%, #f2f8ff 50%, #f3edff 100%);
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 4px 12px rgba(104, 99, 150, 0.13);
+}
+
+.machine::before,
+.machine::after {
+  position: absolute;
+  top: -13px;
+  color: #9694bf;
+  font-size: 20px;
+  line-height: 1;
+  background: #f8f8ff;
+  padding: 0 4px;
+  pointer-events: none;
+}
+
+.machine::before {
+  content: "✧";
+  left: 15px;
+}
+
+.machine::after {
+  content: "✦";
+  right: 15px;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.label {
+  font-size: 12px;
+  color: #62577f;
+  margin-bottom: 8px;
+}
+
+.reel {
+  height: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg,
+      #fff 0%, #f5f8ff 100%);
+  color: #40365f;
+  border: 3px solid #b8b8db;
+  border-radius: 12px;
+  font-size: clamp(15px, 4.5vw, 24px);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  padding: 5px;
+  box-shadow:
+    inset 0 2px 6px rgba(120, 125, 170, 0.1);
+}
+
+.reel.spinning {
+  background:
+    linear-gradient(135deg,
+      #e2f3ff, #e9dfff);
+  border-color: #a9a6dc;
+}
+
+.reel.stopped {
+  border-color: #a79ad8;
+  background:
+    linear-gradient(135deg,
+      #fff 0%, #e9e4ff 100%);
+  box-shadow:
+    0 0 12px rgba(158, 143, 220, 0.4),
+    inset 0 0 5px #fff;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #7564b5;
+  outline-offset: 3px;
+}
+
+#start {
+  width: 100%;
+  padding: 16px;
+  color: #fff;
+  background:
+    linear-gradient(110deg,
+      #7777bd, #9475c6);
+  font-size: 22px;
+  box-shadow: 0 4px 0 #655597;
+}
+
+#start:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #655597;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#result {
+  margin: 20px 0;
+  min-height: 76px;
+  padding: 15px;
+  border: 1px solid #c8c4e3;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg,
+      #fff, #f1edff);
+  color: #574580;
+  font-size: 20px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin: 14px 0;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #c9c7e0;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow:
+    0 2px 6px rgba(104, 99, 150, 0.08);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #605580;
+}
+
+.edit-row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+input {
+  min-width: 0;
   flex: 1;
   padding: 10px;
-  border: 1px solid #a785d5;
+  border: 1px solid #aaa5cf;
   border-radius: 8px;
   font-size: 16px;
+  background: #fff;
+  color: #403b59;
 }
 
 .add {
-  background: #c6a2ee;
-  color: #24162f;
+  background:
+    linear-gradient(135deg,
+      #d7eaff, #d9cff8);
+  color: #40365f;
 }
 
 .items {
@@ -160,13 +367,16 @@ input {
   align-items: center;
   gap: 5px;
   padding: 6px 8px;
-  background: #453655;
+  background: #efedfa;
+  border: 1px solid #d8d4ed;
   border-radius: 8px;
   font-size: 14px;
+  color: #4d426d;
+  overflow-wrap: anywhere;
 }
 
 .remove {
-  background: #62446b;
+  background: #8275a5;
   color: white;
   padding: 4px 8px;
   font-size: 14px;
@@ -174,15 +384,17 @@ input {
 
 #reset {
   margin: 10px 0;
-  background: #453655;
-  color: white;
+  background: #e7e4f4;
+  color: #51476e;
+  border: 1px solid #c9c3df;
 }
 
 .note {
   font-size: 12px;
-  color: #c6bcd7;
+  color: #77718d;
 }
 </style>
+
 </head>
 
 <body>
